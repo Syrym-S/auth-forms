@@ -15,6 +15,15 @@ export const registerRequest = (data, nonce) =>
       "X-WP-Nonce": nonce,
     },
   });
+export const claimRequest = (data, claim, nonce) => {
+  data.set("claim", claim);
+
+  return api.post("/auth/v1/claim", data, {
+    headers: {
+      "X-WP-Nonce": nonce,
+    },
+  });
+};
 export const registerRequestDriver = (data) =>
   api.post("/auth/v2/register", data);
 

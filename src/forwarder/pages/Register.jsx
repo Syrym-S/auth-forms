@@ -11,6 +11,7 @@ import {
   CircularProgress,
   FormHelperText,
   IconButton,
+  MenuItem,
 } from "@mui/material";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
@@ -19,11 +20,16 @@ import { Link } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
 import { useForm, Controller } from "react-hook-form";
 import { useState, useEffect } from "react";
-import { registerRequest, getClaimInfoApi } from "../../api/auth";
+import { registerRequest, claimRequest, getClaimInfoApi } from "../../api/auth";
 import { isStaging } from "../../api/client";
 import { normalizeBackendParams } from "../../shared/backend-validation-error.helpers";
 import { formatPhoneInput } from "../../shared/phone-format.helpers";
 import { passwordPatternRule } from "../../shared/password-validation.helpers";
+import {
+  DOCUMENT_ISSUED_BY_OPTIONS,
+  getTodayDateInputValue,
+  validateNotAfterToday,
+} from "../../shared/identity-document.helpers";
 import FormInput from "../../shared/FormInput";
 import { NotRegisteredModal } from "../../shared/NotRegisteredModal";
 import {
@@ -81,6 +87,18 @@ function mapClaimInfoToForm(claimInfo) {
       claimInfo.issueCountry ||
       "",
 
+    documentIssueDate:
+      person.document_issue_date ||
+      claimInfo.document_issue_date ||
+      claimInfo.documentIssueDate ||
+      "",
+
+    documentIssuedBy:
+      person.document_issued_by ||
+      claimInfo.document_issued_by ||
+      claimInfo.documentIssuedBy ||
+      "",
+
     password: "",
     confirmPassword: "",
     language: i18n.language,
@@ -91,9 +109,12 @@ export default function Register() {
   const { t } = useAuthTranslation();
   const [error, setErrorMessage] = useState("");
   const [isClaimLoading, setIsClaimLoading] = useState(false);
+  const [claimInfo, setClaimInfo] = useState(null);
   const [isNotRegisteredOpen, setIsNotRegisteredOpen] = useState(false);
   const [support, setSupport] = useState(null);
   const claim = getClaimFromUrl();
+
+  console.log(claim);
 
   const {
     register,
@@ -116,6 +137,8 @@ export default function Register() {
       iin: "",
       documentNumber: "",
       issueCountry: "",
+      documentIssueDate: "",
+      documentIssuedBy: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -157,6 +180,14 @@ export default function Register() {
       field: "issueCountry",
       message: "Укажите страну выдачи документа",
     },
+    document_issue_date: {
+      field: "documentIssueDate",
+      message: "Проверьте дату выдачи документа",
+    },
+    document_issued_by: {
+      field: "documentIssuedBy",
+      message: "Укажите, кем выдан документ",
+    },
     email: { field: "email", message: "Проверьте правильность email" },
     password: { field: "password", message: "Проверьте пароль" },
     password_confirm: {
@@ -195,6 +226,7 @@ export default function Register() {
         console.log("FORWARDER CLAIM INFO:", claimInfo);
 
         if (!isCancelled) {
+          setClaimInfo(claimInfo);
           reset(mapClaimInfoToForm(claimInfo));
         }
       } catch (requestError) {
@@ -238,6 +270,8 @@ export default function Register() {
       payload.append("iin", data.iin);
       payload.append("document_number", data.documentNumber);
       payload.append("issue_country", data.issueCountry);
+      payload.append("document_issue_date", data.documentIssueDate);
+      payload.append("document_issued_by", data.documentIssuedBy);
       payload.append("email", data.email);
       payload.append("language", data.language);
       payload.append("password", data.password);
@@ -263,7 +297,10 @@ export default function Register() {
         );
       }
 
-      const res = await registerRequest(payload, window?.APP_DATA?.nonce);
+      const nonce = window?.APP_DATA?.nonce;
+      const res = await (claimInfo
+        ? claimRequest(payload, claim, nonce)
+        : registerRequest(payload, nonce));
 
       if (!getVerifyRegistered(res)) {
         setSupport(getSupportContacts(res));
@@ -513,6 +550,54 @@ export default function Register() {
             {...register("issueCountry", {
               required: t("Введите страну документа"),
             })}
+          />
+
+          <FormInput
+            fullWidth
+            type="date"
+            label={t("Когда выдан документ")}
+            margin="normal"
+            error={!!errors.documentIssueDate}
+            helperText={t(errors.documentIssueDate?.message)}
+            {...register("documentIssueDate", {
+              required: t("Укажите дату выдачи документа"),
+              validate: validateNotAfterToday,
+            })}
+            slotProps={{
+              inputLabel: {
+                shrink: true,
+              },
+              htmlInput: {
+                max: getTodayDateInputValue(),
+              },
+            }}
+          />
+
+          <Controller
+            name="documentIssuedBy"
+            control={control}
+            rules={{ required: t("Укажите, кем выдан документ") }}
+            render={({ field }) => (
+              <FormInput
+                select
+                fullWidth
+                label={t("Кем выдан документ")}
+                margin="normal"
+                error={!!errors.documentIssuedBy}
+                helperText={t(errors.documentIssuedBy?.message)}
+                inputRef={field.ref}
+                name={field.name}
+                value={field.value}
+                onBlur={field.onBlur}
+                onChange={field.onChange}
+              >
+                {DOCUMENT_ISSUED_BY_OPTIONS.map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {t(option)}
+                  </MenuItem>
+                ))}
+              </FormInput>
+            )}
           />
 
           {isRegistrationDocumentsEnabled && (
