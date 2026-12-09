@@ -146,5 +146,14 @@
   "Удалить файл": "Eliminar archivo",
   "Загрузка языков...": "Cargando idiomas...",
   "Не удалось загрузить языки": "No se pudieron cargar los idiomas",
-  "Нет доступных языков": "No hay idiomas disponibles"
+  "Нет доступных языков": "No hay idiomas disponibles",
+  "Загрузка пользовательского соглашения...": "Cargando el acuerdo de usuario...",
+  "Не удалось загрузить пользовательское соглашение.": "No se pudo cargar el acuerdo de usuario.",
+  "Повторить попытку": "Reintentar",
+  "Я принимаю пользовательское соглашение": "Acepto el acuerdo de usuario",
+  "версия": "versión",
+  "Сохранение согласия...": "Guardando la aceptación...",
+  "Не удалось сохранить принятие соглашения. Повторите попытку.": "No se pudo guardar la aceptación del acuerdo. Inténtalo de nuevo.",
+  "Пользовательское соглашение принято": "Acuerdo de usuario aceptado",
+  "Документ не найден": "Documento no encontrado"
 }

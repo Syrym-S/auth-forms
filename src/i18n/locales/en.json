@@ -146,5 +146,14 @@
   "Удалить файл": "Remove file",
   "Загрузка языков...": "Loading languages...",
   "Не удалось загрузить языки": "Could not load languages",
-  "Нет доступных языков": "No languages available"
+  "Нет доступных языков": "No languages available",
+  "Загрузка пользовательского соглашения...": "Loading user agreement...",
+  "Не удалось загрузить пользовательское соглашение.": "Unable to load the user agreement.",
+  "Повторить попытку": "Try again",
+  "Я принимаю пользовательское соглашение": "I accept the user agreement",
+  "версия": "version",
+  "Сохранение согласия...": "Saving acceptance...",
+  "Не удалось сохранить принятие соглашения. Повторите попытку.": "Unable to save agreement acceptance. Try again.",
+  "Пользовательское соглашение принято": "User agreement accepted",
+  "Документ не найден": "Document not found"
 }

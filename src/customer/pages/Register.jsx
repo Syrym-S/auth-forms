@@ -1,6 +1,8 @@
 import AuthHeader from "../../shared/AuthHeader";
 import { useAuthTranslation } from "../../i18n/useAuthTranslation";
 import FormButton from "../../shared/FormButton";
+import RegistrationAgreement from "../../shared/RegistrationAgreement";
+import { useRegistrationAgreement } from "../../shared/useRegistrationAgreement";
 import RegistrationLanguageSelect from "../../shared/RegistrationLanguageSelect";
 import i18n from "../../i18n";
 import FormInput from "../../shared/FormInput";
@@ -48,6 +50,7 @@ const isRegistrationDocumentsEnabled =
 
 export default function Register() {
   const { t } = useAuthTranslation();
+  const agreement = useRegistrationAgreement("customer");
   const { invite } = useRegister();
   const { search } = useLocation();
 
@@ -164,6 +167,9 @@ export default function Register() {
   }
 
   const onSubmit = async (data) => {
+    data.agreement_accepted = agreement.checked;
+    data.agreement_version_id = agreement.version?.id ?? null;
+    if (!agreement.canSubmit) return;
     setErrorMessage("");
 
     try {
@@ -176,6 +182,9 @@ export default function Register() {
       );
 
       const payload = new FormData();
+
+      payload.append("agreement_accepted", data.agreement_accepted);
+      payload.append("agreement_version_id", data.agreement_version_id);
 
       payload.append("company_name", data.company_name);
       payload.append("bin", data.bin);
@@ -233,13 +242,15 @@ export default function Register() {
 
       console.log("REGISTER SUCCESS", res.data);
 
-      if (!getVerifyRegistered(res)) {
-        setSupport(getSupportContacts(res));
-        setIsNotRegisteredOpen(true);
-        return;
-      }
+      await agreement.completeRegistration(res, () => {
+        if (!getVerifyRegistered(res)) {
+          setSupport(getSupportContacts(res));
+          setIsNotRegisteredOpen(true);
+          return;
+        }
 
-      window.location.href = isStaging ? "/staging/customer" : "customer";
+        window.location.href = isStaging ? "/staging/customer" : "customer";
+      });
     } catch (e) {
       const notVerifiedSupport = getRegistrationNotVerifiedError(e);
 
@@ -692,12 +703,14 @@ export default function Register() {
           })}
         />
 
+        <RegistrationAgreement agreement={agreement} disabled={isSubmitting} />
+
         <FormButton
           fullWidth
           type="submit"
           variant="contained"
           sx={{ mt: 2 }}
-          disabled={isSubmitting}
+          disabled={isSubmitting || !agreement.canSubmit}
         >
           {isSubmitting ? t("Загрузка...") : t("Зарегистрировать")}
         </FormButton>

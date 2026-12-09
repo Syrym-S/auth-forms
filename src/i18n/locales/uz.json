@@ -146,5 +146,14 @@
   "Удалить файл": "Faylni oʻchirish",
   "Загрузка языков...": "Tillar yuklanmoqda...",
   "Не удалось загрузить языки": "Tillarni yuklab boʻlmadi",
-  "Нет доступных языков": "Mavjud tillar yoʻq"
+  "Нет доступных языков": "Mavjud tillar yoʻq",
+  "Загрузка пользовательского соглашения...": "Foydalanuvchi kelishuvi yuklanmoqda...",
+  "Не удалось загрузить пользовательское соглашение.": "Foydalanuvchi kelishuvini yuklab bo‘lmadi.",
+  "Повторить попытку": "Qayta urinish",
+  "Я принимаю пользовательское соглашение": "Foydalanuvchi kelishuvini qabul qilaman",
+  "версия": "versiya",
+  "Сохранение согласия...": "Rozilik saqlanmoqda...",
+  "Не удалось сохранить принятие соглашения. Повторите попытку.": "Kelishuvni qabul qilishni saqlab bo‘lmadi. Qayta urinib ko‘ring.",
+  "Пользовательское соглашение принято": "Foydalanuvchi kelishuvi qabul qilindi",
+  "Документ не найден": "Hujjat topilmadi"
 }

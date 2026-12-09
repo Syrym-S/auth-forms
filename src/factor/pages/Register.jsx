@@ -1,6 +1,8 @@
 import AuthHeader from "../../shared/AuthHeader";
 import { useAuthTranslation } from "../../i18n/useAuthTranslation";
 import FormButton from "../../shared/FormButton";
+import RegistrationAgreement from "../../shared/RegistrationAgreement";
+import { useRegistrationAgreement } from "../../shared/useRegistrationAgreement";
 import RegistrationLanguageSelect from "../../shared/RegistrationLanguageSelect";
 import i18n from "../../i18n";
 import FormInput from "../../shared/FormInput";
@@ -43,6 +45,7 @@ const isRegistrationDocumentsEnabled =
 
 export default function Register() {
   const { t } = useAuthTranslation();
+  const agreement = useRegistrationAgreement("factor");
   const [error, setErrorMessage] = useState("");
   const [isNotRegisteredOpen, setIsNotRegisteredOpen] = useState(false);
   const [support, setSupport] = useState(null);
@@ -50,7 +53,7 @@ export default function Register() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     watch,
     setValue,
     setError,
@@ -115,12 +118,18 @@ export default function Register() {
   const employeeEmploymentDocument = watch("employeeEmploymentDocument");
 
   const onSubmit = async (data) => {
+    data.agreement_accepted = agreement.checked;
+    data.agreement_version_id = agreement.version?.id ?? null;
+    if (!agreement.canSubmit) return;
     setErrorMessage("");
 
     console.log(data);
 
     try {
       const formData = new FormData();
+
+      formData.append("agreement_accepted", data.agreement_accepted);
+      formData.append("agreement_version_id", data.agreement_version_id);
 
       formData.append("email", data.email);
       formData.append("language", data.language);
@@ -163,10 +172,16 @@ export default function Register() {
 
       const res = await registerRequest(formData, window?.APP_DATA?.nonce);
 
-      if (!getVerifyRegistered(res)) {
-        setSupport(getSupportContacts(res));
-        setIsNotRegisteredOpen(true);
+      if (res.data?.error) {
+        throw new Error(res.data.error);
       }
+
+      await agreement.completeRegistration(res, () => {
+        if (!getVerifyRegistered(res)) {
+          setSupport(getSupportContacts(res));
+          setIsNotRegisteredOpen(true);
+        }
+      });
     } catch (e) {
       const notVerifiedSupport = getRegistrationNotVerifiedError(e);
 
@@ -784,7 +799,15 @@ export default function Register() {
           })}
         />
 
-        <FormButton fullWidth variant="contained" sx={{ mt: 2 }} type="submit">
+        <RegistrationAgreement agreement={agreement} disabled={isSubmitting} />
+
+        <FormButton
+          fullWidth
+          variant="contained"
+          sx={{ mt: 2 }}
+          type="submit"
+          disabled={isSubmitting || !agreement.canSubmit}
+        >
           {t("Регистрация")}
         </FormButton>
       </form>

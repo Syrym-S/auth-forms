@@ -146,5 +146,14 @@
   "Удалить файл": "Dosyayı kaldır",
   "Загрузка языков...": "Diller yükleniyor...",
   "Не удалось загрузить языки": "Diller yüklenemedi",
-  "Нет доступных языков": "Kullanılabilir dil yok"
+  "Нет доступных языков": "Kullanılabilir dil yok",
+  "Загрузка пользовательского соглашения...": "Kullanıcı sözleşmesi yükleniyor...",
+  "Не удалось загрузить пользовательское соглашение.": "Kullanıcı sözleşmesi yüklenemedi.",
+  "Повторить попытку": "Tekrar dene",
+  "Я принимаю пользовательское соглашение": "Kullanıcı sözleşmesini kabul ediyorum",
+  "версия": "sürüm",
+  "Сохранение согласия...": "Onay kaydediliyor...",
+  "Не удалось сохранить принятие соглашения. Повторите попытку.": "Sözleşme onayı kaydedilemedi. Tekrar deneyin.",
+  "Пользовательское соглашение принято": "Kullanıcı sözleşmesi kabul edildi",
+  "Документ не найден": "Belge bulunamadı"
 }
