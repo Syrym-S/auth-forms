@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
   Box,
   Button,
@@ -56,7 +57,7 @@ export default function RegistrationAgreement({ agreement, disabled = false }) {
             }}
             sx={{ font: "inherit", textAlign: "start", verticalAlign: "baseline" }}
           >
-            {t("Я принимаю пользовательское соглашение")}
+            {t("Пользовательское соглашение")}
           </Link>
         }
         sx={{
@@ -73,9 +74,18 @@ export default function RegistrationAgreement({ agreement, disabled = false }) {
         fullWidth
         maxWidth="md"
       >
-        <DialogTitle id={dialogTitleId}>
-          {t("Пользовательское соглашение")}
-        </DialogTitle>
+        <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 2, px: 3, py: 2 }}>
+          <Button
+            type="button"
+            startIcon={<ArrowBackIcon />}
+            onClick={() => setDocumentUrl(null)}
+          >
+            {t("Назад")}
+          </Button>
+          <DialogTitle id={dialogTitleId} sx={{ p: 0 }}>
+            {t("Пользовательское соглашение")}
+          </DialogTitle>
+        </Box>
         <DialogContent dividers sx={{ p: 0 }}>
           <Box
             component="iframe"
