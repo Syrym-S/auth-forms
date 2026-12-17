@@ -1,3 +1,5 @@
+import RegistrationErrorSnackbar from "../../shared/RegistrationErrorSnackbar";
+import { useRegistrationErrors } from "../../shared/useRegistrationErrors";
 import AuthHeader from "../../shared/AuthHeader";
 import { useAuthTranslation } from "../../i18n/useAuthTranslation";
 import FormButton from "../../shared/FormButton";
@@ -43,7 +45,7 @@ const isRegistrationDocumentsEnabled =
 
 export default function Register() {
   const { t } = useAuthTranslation();
-  const [error, setErrorMessage] = useState("");
+  const { error, setErrorMessage, onInvalid, snackbarProps } = useRegistrationErrors();
   const [isNotRegisteredOpen, setIsNotRegisteredOpen] = useState(false);
   const [support, setSupport] = useState(null);
 
@@ -181,15 +183,15 @@ export default function Register() {
       if (ulStatus) {
         if (ulStatus === "pending") {
           setErrorMessage(
-            "Не удалось найти организацию по указанному БИН. Проверьте правильность БИН и повторите попытку.",
+            "Не удалось найти организацию по указанному БИН. Проверьте правильность БИН и повторите попытку.", e,
           );
         } else if (ulStatus === "unknown") {
           setErrorMessage(
-            "Сервис проверки документов временно недоступен. Попробуйте позже.",
+            "Сервис проверки документов временно недоступен. Попробуйте позже.", e,
           );
         } else {
           setErrorMessage(
-            "Не удалось проверить организацию. Попробуйте позже.",
+            "Не удалось проверить организацию. Попробуйте позже.", e,
           );
         }
         return;
@@ -200,12 +202,12 @@ export default function Register() {
           type: "server",
           message: "Компания с таким БИН уже зарегистрирована",
         });
-        setErrorMessage("Проверьте БИН — компания уже зарегистрирована");
+        setErrorMessage("Проверьте БИН — компания уже зарегистрирована", e);
         return;
       }
 
       if (e?.response?.data?.error === "User exists") {
-        setErrorMessage("Пользователь с таким email уже зарегистрирован");
+        setErrorMessage("Пользователь с таким email уже зарегистрирован", e);
         return;
       }
 
@@ -221,7 +223,7 @@ export default function Register() {
           type: "server",
           message: "Загрузите документ",
         });
-        setErrorMessage("Необходимо загрузить документ о регистрации");
+        setErrorMessage("Необходимо загрузить документ о регистрации", e);
         return;
       }
 
@@ -245,17 +247,17 @@ export default function Register() {
       });
 
       if (matchedAny && unmatchedMessages.length === 0) {
-        setErrorMessage("Проверьте выделенные поля");
+        setErrorMessage("Проверьте выделенные поля", e);
       } else if (matchedAny) {
         setErrorMessage({
           key: "Проверьте выделенные поля. Также: {{messages}}",
           values: { messages: unmatchedMessages },
-        });
+        }, e);
       } else if (unmatchedMessages.length > 0) {
-        setErrorMessage(unmatchedMessages.join(", "));
+        setErrorMessage(unmatchedMessages.join(", "), e);
       } else {
         setErrorMessage(
-          e.response?.data?.message || e?.message || "Ошибка регистрации",
+          e.response?.data?.message || e?.message || "Ошибка регистрации", e,
         );
       }
     }
@@ -263,6 +265,7 @@ export default function Register() {
 
   return (
     <AuthLayout>
+      <RegistrationErrorSnackbar {...snackbarProps} />
       <NotRegisteredModal open={isNotRegisteredOpen} support={support} />
 
       <AuthHeader
@@ -273,7 +276,7 @@ export default function Register() {
 
       {error && <Alert severity="error">{t(error)}</Alert>}
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
         <FormInput
           fullWidth
           label={t("БИН")}

@@ -1,4 +1,5 @@
 import axios from "axios";
+import i18n from "../i18n";
 
 export const isStaging = window?.APP_DATA?.mode === "staging";
 
@@ -12,4 +13,9 @@ export const api = axios.create({
   headers: {
     ...(nonce && { "X-WP-Nonce": nonce }),
   },
+});
+
+api.interceptors.request.use((config) => {
+  config.headers.set("Accept-Language", i18n.language || "ru");
+  return config;
 });
