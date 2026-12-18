@@ -1,9 +1,10 @@
+import AnimatedAuthBackground from "../../shared/AnimatedAuthBackground";
 import { Box, Paper } from "@mui/material";
 import { useRegister } from "../context/InviteContext";
 import { useEffect } from "react";
 
 export default function AuthLayout({ children }) {
-  const { invite, setInvite } = useRegister();
+  const { setInvite } = useRegister();
 
   // Значение invite
   useEffect(() => {
@@ -19,6 +20,8 @@ export default function AuthLayout({ children }) {
   return (
     <Box
       sx={{
+        position: "relative",
+        isolation: "isolate",
         background: "#f3f4f6",
         minHeight: "100vh",
         bgcolor: "#f3f4f6",
@@ -27,9 +30,12 @@ export default function AuthLayout({ children }) {
         justifyContent: "center",
       }}
     >
+      <AnimatedAuthBackground />
       <Paper
         elevation={0}
         sx={{
+          position: "relative",
+          zIndex: 1,
           width: {
             xs: 320,
             md: 380,
