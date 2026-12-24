@@ -67,7 +67,7 @@ export default function Register() {
 
   const BACKEND_FIELD_MAP = {
     email: { field: "email", message: "Проверьте правильность email" },
-    iin: { field: "iin", message: "ИИН указан некорректно" },
+    person_iin: { field: "iin", message: "ИИН указан некорректно" },
     password: { field: "password", message: "Проверьте пароль" },
     company_name: {
       field: "companyName",
@@ -83,21 +83,21 @@ export default function Register() {
       field: "companyAddress",
       message: "Проверьте адрес компании",
     },
-    fio: { field: "fio", message: "Проверьте корректность ФИО" },
-    phone: { field: "phone", message: "Проверьте номер телефона" },
-    document_number: {
+    person_fio: { field: "fio", message: "Проверьте корректность ФИО" },
+    person_phone: { field: "phone", message: "Проверьте номер телефона" },
+    person_document_number: {
       field: "documentNumber",
       message: "Проверьте номер документа",
     },
-    issue_country: {
+    person_issue_country: {
       field: "issueCountry",
       message: "Укажите страну выдачи документа",
     },
-    document_issue_date: {
+    person_document_issue_date: {
       field: "documentIssueDate",
       message: "Проверьте дату выдачи документа",
     },
-    document_issued_by: {
+    person_document_issued_by: {
       field: "documentIssuedBy",
       message: "Укажите, кем выдан документ",
     },
@@ -131,13 +131,13 @@ export default function Register() {
       formData.append("company_bik", data.companyBik);
       formData.append("company_account", data.companyAccount);
       formData.append("company_address", data.companyAddress);
-      formData.append("iin", data.iin);
-      formData.append("fio", data.fio);
-      formData.append("phone", data.phone);
-      formData.append("document_number", data.documentNumber);
-      formData.append("issue_country", data.issueCountry);
-      formData.append("document_issue_date", data.documentIssueDate);
-      formData.append("document_issued_by", data.documentIssuedBy);
+      formData.append("person_iin", data.iin);
+      formData.append("person_fio", data.fio);
+      formData.append("person_phone", data.phone);
+      formData.append("person_document_number", data.documentNumber);
+      formData.append("person_issue_country", data.issueCountry);
+      formData.append("person_document_issue_date", data.documentIssueDate);
+      formData.append("person_document_issued_by", data.documentIssuedBy);
       formData.append("password", data.password);
       formData.append("password_confirm", data.password_confirm);
 

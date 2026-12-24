@@ -57,50 +57,19 @@ function mapClaimInfoToForm(claimInfo) {
   const person = claimInfo.person || {};
 
   return {
-    bin: claimInfo.company_bin || claimInfo.bin || "",
-    companyName: claimInfo.company_name || claimInfo.companyName || "",
-    companyAddress: claimInfo.company_address || claimInfo.companyAddress || "",
-    companyAccount: claimInfo.company_account || claimInfo.companyAccount || "",
-    companyBik: claimInfo.company_bik || claimInfo.companyBik || "",
-
-    managerName:
-      person.fio ||
-      claimInfo.fio ||
-      claimInfo.fullName ||
-      claimInfo.full_name ||
-      claimInfo.name ||
-      "",
-
-    phone: person.phone || claimInfo.phone || "",
-
-    email: person.email || claimInfo.email || "",
-
-    iin: person.iin || claimInfo.iin || "",
-
-    documentNumber:
-      person.document_number ||
-      claimInfo.document_number ||
-      claimInfo.documentNumber ||
-      "",
-
-    issueCountry:
-      person.issue_country ||
-      claimInfo.issue_country ||
-      claimInfo.issueCountry ||
-      "",
-
-    documentIssueDate:
-      person.document_issue_date ||
-      claimInfo.document_issue_date ||
-      claimInfo.documentIssueDate ||
-      "",
-
-    documentIssuedBy:
-      person.document_issued_by ||
-      claimInfo.document_issued_by ||
-      claimInfo.documentIssuedBy ||
-      "",
-
+    bin: claimInfo.company_bin || "",
+    companyName: claimInfo.company_name || "",
+    companyAddress: claimInfo.company_address || "",
+    companyAccount: claimInfo.company_account || "",
+    companyBik: claimInfo.company_bik || "",
+    managerName: person.person_fio || "",
+    phone: person.person_phone || "",
+    email: person.email || "",
+    iin: person.person_iin || "",
+    documentNumber: person.person_document_number || "",
+    issueCountry: person.person_issue_country || "",
+    documentIssueDate: person.person_document_issue_date || "",
+    documentIssuedBy: person.person_document_issued_by || "",
     password: "",
     confirmPassword: "",
     language: i18n.language,
@@ -151,7 +120,7 @@ export default function Register() {
   });
 
   const BACKEND_FIELD_MAP = {
-    bin: { field: "bin", message: "БИН указан некорректно" },
+    company_bin: { field: "bin", message: "БИН указан некорректно" },
     company_name: {
       field: "companyName",
       message: "Проверьте название компании",
@@ -168,25 +137,25 @@ export default function Register() {
       field: "companyBik",
       message: "Проверьте БИК",
     },
-    fio: {
+    person_fio: {
       field: "managerName",
       message: "Проверьте корректность ФИО",
     },
-    phone: { field: "phone", message: "Проверьте номер телефона" },
-    iin: { field: "iin", message: "ИИН указан некорректно" },
-    document_number: {
+    person_phone: { field: "phone", message: "Проверьте номер телефона" },
+    person_iin: { field: "iin", message: "ИИН указан некорректно" },
+    person_document_number: {
       field: "documentNumber",
       message: "Проверьте номер документа",
     },
-    issue_country: {
+    person_issue_country: {
       field: "issueCountry",
       message: "Укажите страну выдачи документа",
     },
-    document_issue_date: {
+    person_document_issue_date: {
       field: "documentIssueDate",
       message: "Проверьте дату выдачи документа",
     },
-    document_issued_by: {
+    person_document_issued_by: {
       field: "documentIssuedBy",
       message: "Укажите, кем выдан документ",
     },
@@ -262,18 +231,18 @@ export default function Register() {
     try {
       const payload = new FormData();
 
-      payload.append("bin", data.bin);
+      payload.append("company_bin", data.bin);
       payload.append("company_name", data.companyName);
       payload.append("company_address", data.companyAddress);
-      payload.append("company_account", data.companyAccount);
-      payload.append("company_bik", data.companyBik);
-      payload.append("fio", data.managerName);
-      payload.append("phone", data.phone);
-      payload.append("iin", data.iin);
-      payload.append("document_number", data.documentNumber);
-      payload.append("issue_country", data.issueCountry);
-      payload.append("document_issue_date", data.documentIssueDate);
-      payload.append("document_issued_by", data.documentIssuedBy);
+      payload.append("company_account", data.companyAccount ?? "");
+      payload.append("company_bik", data.companyBik ?? "");
+      payload.append("person_fio", data.managerName);
+      payload.append("person_phone", data.phone);
+      payload.append("person_iin", data.iin);
+      payload.append("person_document_number", data.documentNumber);
+      payload.append("person_issue_country", data.issueCountry);
+      payload.append("person_document_issue_date", data.documentIssueDate);
+      payload.append("person_document_issued_by", data.documentIssuedBy);
       payload.append("email", data.email);
       payload.append("language", data.language);
       payload.append("password", data.password);

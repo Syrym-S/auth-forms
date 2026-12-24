@@ -146,7 +146,7 @@ export default function Register() {
   });
 
   const BACKEND_FIELD_MAP = {
-    bin: { field: "bin", message: "БИН указан некорректно" },
+    company_bin: { field: "bin", message: "БИН указан некорректно" },
     company_name: {
       field: "companyName",
       message: "Проверьте название компании",
@@ -163,17 +163,17 @@ export default function Register() {
       field: "companyBik",
       message: "Проверьте БИК",
     },
-    fio: {
+    person_fio: {
       field: "managerName",
       message: "Проверьте корректность ФИО",
     },
-    phone: { field: "phone", message: "Проверьте номер телефона" },
-    iin: { field: "iin", message: "ИИН указан некорректно" },
-    document_number: {
+    person_phone: { field: "phone", message: "Проверьте номер телефона" },
+    person_iin: { field: "iin", message: "ИИН указан некорректно" },
+    person_document_number: {
       field: "documentNumber",
       message: "Проверьте номер документа",
     },
-    issue_country: {
+    person_issue_country: {
       field: "issueCountry",
       message: "Укажите страну выдачи документа",
     },
@@ -285,23 +285,23 @@ export default function Register() {
 
     try {
       const payload = {
-        bin: data.bin,
+        company_bin: data.bin,
         company_name: data.companyName,
         company_address: data.companyAddress,
         company_account: data.companyAccount,
         company_bik: data.companyBik,
-        fio: data.fio,
-        phone: data.phone,
-        iin: data.iin,
-        document_number: data.documentNumber,
-        issue_country: data.issueCountry,
+        person_fio: data.fio,
+        person_phone: data.phone,
+        person_iin: data.iin,
+        person_document_number: data.documentNumber,
+        person_issue_country: data.issueCountry,
         email: data.email,
         language: data.language,
         password: data.password,
         password_confirm: data.confirmPassword,
-        document_issue_date: data.document_issue_date,
-        document_issued_by: data.document_issued_by,
-        customerIds: selectedCustomers.map((customer) => customer.id),
+        person_document_issue_date: data.document_issue_date,
+        person_document_issued_by: data.document_issued_by,
+        customer_ids: selectedCustomers.map((customer) => customer.id),
       };
 
       if (claim) {
@@ -466,7 +466,7 @@ export default function Register() {
           <FormInput
             fullWidth
             label={t("ФИО")}
-            placeholder="210540012345"
+            placeholder={t("Нурланов Ерлан Серикович")}
             margin="normal"
             error={!!errors.fio}
             helperText={t(errors.fio?.message)}

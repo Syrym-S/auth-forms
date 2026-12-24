@@ -20,7 +20,11 @@ import { DocumentUploadField } from "../../shared/DocumentUploadField";
 import { getSelectedFile } from "../../shared/document-upload-file.helpers";
 import { normalizeBackendParams } from "../../shared/backend-validation-error.helpers";
 import { useState, useEffect } from "react";
-import { getClaimInfoApi, registerRequest } from "../../api/auth";
+import {
+  getClaimInfoApi,
+  registerRequest,
+  claimRequest,
+} from "../../api/auth";
 import { useRegister } from "../context/InviteContext";
 import { useForm, Controller } from "react-hook-form";
 import { useLocation } from "react-router-dom";
@@ -98,9 +102,6 @@ export default function Register() {
   });
 
   const password = watch("password");
-  const company_name = watch("company_name");
-  const bin = watch("bin");
-  const email = watch("email");
   const registrationDocument = watch("registration_document");
   const signerAuthorityDocument = watch("signer_authority_document");
   const registrationDocumentFile = getSelectedFile(registrationDocument);
@@ -111,29 +112,29 @@ export default function Register() {
       field: "company_name",
       message: "Проверьте название компании",
     },
-    bin: { field: "bin", message: "БИН указан некорректно" },
-    bik: { field: "bik", message: "БИК указан некорректно" },
-    iik: { field: "iik", message: "Проверьте правильность ИИК" },
-    legal_address: {
+    company_bin: { field: "bin", message: "БИН указан некорректно" },
+    company_bik: { field: "bik", message: "БИК указан некорректно" },
+    company_account: { field: "iik", message: "Проверьте правильность ИИК" },
+    company_address: {
       field: "legal_address",
       message: "Проверьте адрес компании",
     },
-    fio: { field: "fio", message: "Проверьте корректность ФИО" },
-    phone: { field: "phone", message: "Проверьте номер телефона" },
-    iin: { field: "iin", message: "ИИН указан некорректно" },
-    document_number: {
+    person_fio: { field: "fio", message: "Проверьте корректность ФИО" },
+    person_phone: { field: "phone", message: "Проверьте номер телефона" },
+    person_iin: { field: "iin", message: "ИИН указан некорректно" },
+    person_document_number: {
       field: "document_number",
       message: "Проверьте номер документа",
     },
-    issue_country: {
+    person_issue_country: {
       field: "issue_country",
       message: "Укажите страну выдачи документа",
     },
-    document_issue_date: {
+    person_document_issue_date: {
       field: "document_issue_date",
       message: "Проверьте дату выдачи документа",
     },
-    document_issued_by: {
+    person_document_issued_by: {
       field: "document_issued_by",
       message: "Укажите, кем выдан документ",
     },
@@ -180,15 +181,15 @@ export default function Register() {
       const payload = new FormData();
 
       payload.append("company_name", data.company_name);
-      payload.append("bin", data.bin);
-      payload.append("legal_address", data.legal_address);
-      payload.append("fio", data.fio);
-      payload.append("phone", data.phone);
-      payload.append("iin", data.iin);
-      payload.append("document_number", data.document_number);
-      payload.append("issue_country", data.issue_country);
-      payload.append("document_issue_date", data.document_issue_date);
-      payload.append("document_issued_by", data.document_issued_by);
+      payload.append("company_bin", data.bin);
+      payload.append("company_address", data.legal_address);
+      payload.append("person_fio", data.fio);
+      payload.append("person_phone", data.phone);
+      payload.append("person_iin", data.iin);
+      payload.append("person_document_number", data.document_number);
+      payload.append("person_issue_country", data.issue_country);
+      payload.append("person_document_issue_date", data.document_issue_date);
+      payload.append("person_document_issued_by", data.document_issued_by);
       payload.append("email", data.email);
       payload.append("language", data.language);
       payload.append("password", data.password);
@@ -199,11 +200,11 @@ export default function Register() {
       }
 
       if (data.bik) {
-        payload.append("bik", data.bik);
+        payload.append("company_bik", data.bik);
       }
 
       if (data.iik) {
-        payload.append("iik", data.iik);
+        payload.append("company_account", data.iik);
       }
 
       if (registrationDocumentFile) {
@@ -227,7 +228,11 @@ export default function Register() {
         payload.append("employer_document_name", EMPLOYER_DOCUMENT_NAME);
       }
 
-      const res = await registerRequest(payload, window?.APP_DATA?.nonce);
+      const nonce = window?.APP_DATA?.nonce;
+
+      const res = await (claimCode
+        ? claimRequest(payload, claimCode, nonce)
+        : registerRequest(payload, nonce));
 
       if (res.data?.error) {
         throw new Error(res.data.error);
@@ -352,18 +357,18 @@ export default function Register() {
       const data = response.data;
 
       reset({
-        company_name: data.full_name ?? "",
-        bin: data.bin ?? "",
-        bik: data.bik ?? "",
-        iik: data.iik ?? "",
-        legal_address: data.legal_address ?? "",
-        fio: data?.person?.fio ?? "",
-        phone: data?.person?.phone ?? "",
-        iin: data?.person?.iin ?? "",
-        document_number: "",
-        issue_country: data.issue_country ?? "",
-        document_issue_date: "",
-        document_issued_by: "",
+        company_name: data.company_name ?? "",
+        bin: data.company_bin ?? "",
+        bik: data.company_bik ?? "",
+        iik: data.company_account ?? "",
+        legal_address: data.company_address ?? "",
+        fio: data?.person?.person_fio ?? "",
+        phone: data?.person?.person_phone ?? "",
+        iin: data?.person?.person_iin ?? "",
+        document_number: data?.person?.person_document_number ?? "",
+        issue_country: data?.person?.person_issue_country ?? "",
+        document_issue_date: data?.person?.person_document_issue_date ?? "",
+        document_issued_by: data?.person?.person_document_issued_by ?? "",
         registration_document: null,
         signer_authority_document: null,
         email: data?.person?.email ?? "",
@@ -394,7 +399,6 @@ export default function Register() {
 
       <AuthHeader languageSelect={<RegistrationLanguageSelect control={control} />}>
         {t("Регистрация")}
-        {isLoading && <CircularProgress size={16} sx={{ pl: 2 }} />}
       </AuthHeader>
 
       {error && (
@@ -403,308 +407,311 @@ export default function Register() {
         </Alert>
       )}
 
-      <Box component="form" onSubmit={handleSubmit(onSubmit, onInvalid)}>
-        <FormInput
-          fullWidth
-          label={t("БИН")}
-          placeholder="210540012345"
-          margin="normal"
-          error={!!errors.bin}
-          helperText={t(errors.bin?.message)}
-          {...register("bin", {
-            required: "Введите БИН",
-            minLength: {
-              value: 12,
-              message: "БИН должен содержать 12 цифр",
-            },
-            maxLength: {
-              value: 12,
-              message: "БИН должен содержать 12 цифр",
-            },
-          })}
-          slotProps={{
-            inputLabel: {
-              shrink: bin ? true : undefined,
-            },
+      {isLoading && (
+        <Box
+          sx={{
+            py: 4,
+            display: "flex",
+            justifyContent: "center",
           }}
-        />
-
-        <FormInput
-          fullWidth
-          label={t("Название компании")}
-          placeholder={t("ТОО «Алтын Жол Логистик»")}
-          margin="normal"
-          error={!!errors.company_name}
-          helperText={t(errors.company_name?.message)}
-          {...register("company_name", {
-            required: "Введите название компании",
-          })}
-          slotProps={{
-            inputLabel: {
-              shrink: company_name ? true : undefined,
-            },
-          }}
-        />
-
-        <FormInput
-          fullWidth
-          label={t("Юридический адрес")}
-          placeholder={t("г. Алматы, ул. Абая, д. 10, оф. 5")}
-          margin="normal"
-          error={!!errors.legal_address}
-          helperText={t(errors.legal_address?.message)}
-          {...register("legal_address", {
-            required: "Введите юридический адрес",
-          })}
-        />
-
-        <FormInput
-          fullWidth
-          label={t("БИК")}
-          placeholder="BANKKZKX"
-          margin="normal"
-          error={!!errors.bik}
-          helperText={t(errors.bik?.message)}
-          {...register("bik")}
-        />
-
-        <FormInput
-          fullWidth
-          label={t("ИИК (расчётный счёт)")}
-          placeholder="KZ123456789012345678"
-          margin="normal"
-          error={!!errors.iik}
-          helperText={t(errors.iik?.message)}
-          {...register("iik")}
-        />
-
-        <FormInput
-          fullWidth
-          label={t("ФИО")}
-          placeholder={t("Нурланов Ерлан Серикович")}
-          margin="normal"
-          error={!!errors.fio}
-          helperText={t(errors.fio?.message)}
-          {...register("fio", {
-            required: "Введите ФИО",
-          })}
-        />
-
-        <FormInput
-          fullWidth
-          label={t("ИИН")}
-          placeholder="900115300123"
-          margin="normal"
-          error={!!errors.iin}
-          helperText={t(errors.iin?.message)}
-          {...register("iin", {
-            required: "Введите ИИН",
-            minLength: {
-              value: 12,
-              message: "ИИН должен содержать 12 цифр",
-            },
-            maxLength: {
-              value: 12,
-              message: "ИИН должен содержать 12 цифр",
-            },
-            pattern: {
-              value: /^[0-9]{12}$/,
-              message: "ИИН должен содержать только 12 цифр",
-            },
-          })}
-        />
-
-        <FormInput
-          fullWidth
-          label={t("Номер документа")}
-          placeholder="012345678"
-          margin="normal"
-          error={!!errors.document_number}
-          helperText={t(errors.document_number?.message)}
-          {...register("document_number", {
-            required: "Введите номер документа",
-          })}
-        />
-
-        <FormInput
-          fullWidth
-          label={t("Страна документа")}
-          placeholder="KZ"
-          margin="normal"
-          error={!!errors.issue_country}
-          helperText={t(errors.issue_country?.message)}
-          {...register("issue_country", {
-            required: "Введите страну документа",
-          })}
-        />
-
-        <FormInput
-          fullWidth
-          type="date"
-          label={t("Когда выдан документ")}
-          margin="normal"
-          error={!!errors.document_issue_date}
-          helperText={t(errors.document_issue_date?.message)}
-          {...register("document_issue_date", {
-            required: "Укажите дату выдачи документа",
-            validate: validateNotAfterToday,
-          })}
-          slotProps={{
-            inputLabel: {
-              shrink: true,
-            },
-            htmlInput: {
-              max: getTodayDateInputValue(),
-            },
-          }}
-        />
-
-        <Controller
-          name="document_issued_by"
-          control={control}
-          rules={{ required: "Укажите, кем выдан документ" }}
-          render={({ field }) => (
-            <FormInput
-              select
-              fullWidth
-              label={t("Кем выдан документ")}
-              margin="normal"
-              error={!!errors.document_issued_by}
-              helperText={t(errors.document_issued_by?.message)}
-              inputRef={field.ref}
-              name={field.name}
-              value={field.value}
-              onBlur={field.onBlur}
-              onChange={field.onChange}
-            >
-              {DOCUMENT_ISSUED_BY_OPTIONS.map((option) => (
-                <MenuItem key={option} value={option}>
-                  {t(option)}
-                </MenuItem>
-              ))}
-            </FormInput>
-          )}
-        />
-
-        {isRegistrationDocumentsEnabled && (
-          <>
-            <DocumentUploadField
-              label={t(REGISTRATION_DOCUMENT_NAME)}
-              file={registrationDocumentFile}
-              inputKey={fileInputKeys.registration_document}
-              error={errors.registration_document?.message}
-              inputProps={register("registration_document", {
-                required: "Загрузите документ о регистрации юридического лица",
-              })}
-              onRemove={() => handleRemoveFile("registration_document")}
-            />
-
-            <DocumentUploadField
-              label={t(EMPLOYER_DOCUMENT_NAME)}
-              file={signerAuthorityDocumentFile}
-              inputKey={fileInputKeys.signer_authority_document}
-              error={errors.signer_authority_document?.message}
-              inputProps={register("signer_authority_document", {
-                required:
-                  "Загрузите документ о праве подписи или приказ о назначении",
-              })}
-              onRemove={() => handleRemoveFile("signer_authority_document")}
-            />
-          </>
-        )}
-
-        <Controller
-          name="phone"
-          control={control}
-          rules={{
-            required: "Введите телефон",
-            pattern: {
-              value: /^\+?[0-9]{10,15}$/,
-              message: "Некорректный номер телефона",
-            },
-          }}
-          render={({ field }) => (
-            <FormInput
-              fullWidth
-              label={t("Телефон")}
-              placeholder="+7 (700) 123-45-67"
-              margin="normal"
-              error={!!errors.phone}
-              helperText={t(errors.phone?.message)}
-              inputRef={field.ref}
-              name={field.name}
-              onBlur={field.onBlur}
-              value={formatPhoneInput(field.value).display}
-              onChange={(e) => {
-                field.onChange(
-                  formatPhoneInput(e.target.value, field.value).value,
-                );
-              }}
-            />
-          )}
-        />
-
-        <FormInput
-          fullWidth
-          label={t("Email")}
-          placeholder="nurlanov.erlan@gmail.com"
-          margin="normal"
-          error={!!errors.email}
-          helperText={t(errors.email?.message)}
-          {...register("email", {
-            required: "Введите email",
-            pattern: {
-              value: /^\S+@\S+\.\S+$/,
-              message: "Некорректный email",
-            },
-          })}
-          slotProps={{
-            inputLabel: {
-              shrink: email ? true : undefined,
-            },
-          }}
-        />
-
-        <FormInput
-          type="password"
-          fullWidth
-          label={t("Пароль")}
-          margin="normal"
-          error={!!errors.password}
-          helperText={t(errors.password?.message)}
-          {...register("password", {
-            required: "Введите пароль",
-            minLength: {
-              value: 6,
-              message: "Минимум 6 символов",
-            },
-            pattern: passwordPatternRule,
-          })}
-        />
-
-        <FormInput
-          type="password"
-          fullWidth
-          label={t("Повторите пароль")}
-          margin="normal"
-          error={!!errors.password_confirm}
-          helperText={t(errors.password_confirm?.message)}
-          {...register("password_confirm", {
-            required: "Подтвердите пароль",
-            validate: (value) => value === password || "Пароли не совпадают",
-          })}
-        />
-
-        <FormButton
-          fullWidth
-          type="submit"
-          variant="contained"
-          sx={{ mt: 2 }}
-          disabled={isSubmitting}
         >
-          {isSubmitting ? t("Загрузка...") : t("Зарегистрировать")}
-        </FormButton>
-      </Box>
+          <CircularProgress />
+        </Box>
+      )}
+
+      {!isLoading && (
+        <Box component="form" onSubmit={handleSubmit(onSubmit, onInvalid)}>
+          <FormInput
+            fullWidth
+            label={t("БИН")}
+            placeholder="210540012345"
+            margin="normal"
+            error={!!errors.bin}
+            helperText={t(errors.bin?.message)}
+            {...register("bin", {
+              required: "Введите БИН",
+              minLength: {
+                value: 12,
+                message: "БИН должен содержать 12 цифр",
+              },
+              maxLength: {
+                value: 12,
+                message: "БИН должен содержать 12 цифр",
+              },
+            })}
+          />
+
+          <FormInput
+            fullWidth
+            label={t("Название компании")}
+            placeholder={t("ТОО «Алтын Жол Логистик»")}
+            margin="normal"
+            error={!!errors.company_name}
+            helperText={t(errors.company_name?.message)}
+            {...register("company_name", {
+              required: "Введите название компании",
+            })}
+          />
+
+          <FormInput
+            fullWidth
+            label={t("Юридический адрес")}
+            placeholder={t("г. Алматы, ул. Абая, д. 10, оф. 5")}
+            margin="normal"
+            autoComplete="off"
+            error={!!errors.legal_address}
+            helperText={t(errors.legal_address?.message)}
+            {...register("legal_address", {
+              required: "Введите юридический адрес",
+            })}
+          />
+
+          <FormInput
+            fullWidth
+            label={t("БИК")}
+            placeholder="BANKKZKX"
+            margin="normal"
+            error={!!errors.bik}
+            helperText={t(errors.bik?.message)}
+            {...register("bik")}
+          />
+
+          <FormInput
+            fullWidth
+            label={t("ИИК (расчётный счёт)")}
+            placeholder="KZ123456789012345678"
+            margin="normal"
+            error={!!errors.iik}
+            helperText={t(errors.iik?.message)}
+            {...register("iik")}
+          />
+
+          <FormInput
+            fullWidth
+            label={t("ФИО")}
+            placeholder={t("Нурланов Ерлан Серикович")}
+            margin="normal"
+            error={!!errors.fio}
+            helperText={t(errors.fio?.message)}
+            {...register("fio", {
+              required: "Введите ФИО",
+            })}
+          />
+
+          <FormInput
+            fullWidth
+            label={t("ИИН")}
+            placeholder="900115300123"
+            margin="normal"
+            error={!!errors.iin}
+            helperText={t(errors.iin?.message)}
+            {...register("iin", {
+              required: "Введите ИИН",
+              minLength: {
+                value: 12,
+                message: "ИИН должен содержать 12 цифр",
+              },
+              maxLength: {
+                value: 12,
+                message: "ИИН должен содержать 12 цифр",
+              },
+              pattern: {
+                value: /^[0-9]{12}$/,
+                message: "ИИН должен содержать только 12 цифр",
+              },
+            })}
+          />
+
+          <FormInput
+            fullWidth
+            label={t("Номер документа")}
+            placeholder="012345678"
+            margin="normal"
+            error={!!errors.document_number}
+            helperText={t(errors.document_number?.message)}
+            {...register("document_number", {
+              required: "Введите номер документа",
+            })}
+          />
+
+          <FormInput
+            fullWidth
+            label={t("Страна документа")}
+            placeholder="KZ"
+            margin="normal"
+            error={!!errors.issue_country}
+            helperText={t(errors.issue_country?.message)}
+            {...register("issue_country", {
+              required: "Введите страну документа",
+            })}
+          />
+
+          <FormInput
+            fullWidth
+            type="date"
+            label={t("Когда выдан документ")}
+            margin="normal"
+            error={!!errors.document_issue_date}
+            helperText={t(errors.document_issue_date?.message)}
+            {...register("document_issue_date", {
+              required: "Укажите дату выдачи документа",
+              validate: validateNotAfterToday,
+            })}
+            slotProps={{
+              inputLabel: {
+                shrink: true,
+              },
+              htmlInput: {
+                max: getTodayDateInputValue(),
+              },
+            }}
+          />
+
+          <Controller
+            name="document_issued_by"
+            control={control}
+            rules={{ required: "Укажите, кем выдан документ" }}
+            render={({ field }) => (
+              <FormInput
+                select
+                fullWidth
+                label={t("Кем выдан документ")}
+                margin="normal"
+                error={!!errors.document_issued_by}
+                helperText={t(errors.document_issued_by?.message)}
+                inputRef={field.ref}
+                name={field.name}
+                value={field.value}
+                onBlur={field.onBlur}
+                onChange={field.onChange}
+              >
+                {DOCUMENT_ISSUED_BY_OPTIONS.map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {t(option)}
+                  </MenuItem>
+                ))}
+              </FormInput>
+            )}
+          />
+
+          {isRegistrationDocumentsEnabled && (
+            <>
+              <DocumentUploadField
+                label={t(REGISTRATION_DOCUMENT_NAME)}
+                file={registrationDocumentFile}
+                inputKey={fileInputKeys.registration_document}
+                error={errors.registration_document?.message}
+                inputProps={register("registration_document", {
+                  required: "Загрузите документ о регистрации юридического лица",
+                })}
+                onRemove={() => handleRemoveFile("registration_document")}
+              />
+
+              <DocumentUploadField
+                label={t(EMPLOYER_DOCUMENT_NAME)}
+                file={signerAuthorityDocumentFile}
+                inputKey={fileInputKeys.signer_authority_document}
+                error={errors.signer_authority_document?.message}
+                inputProps={register("signer_authority_document", {
+                  required:
+                    "Загрузите документ о праве подписи или приказ о назначении",
+                })}
+                onRemove={() => handleRemoveFile("signer_authority_document")}
+              />
+            </>
+          )}
+
+          <Controller
+            name="phone"
+            control={control}
+            rules={{
+              required: "Введите телефон",
+              pattern: {
+                value: /^\+?[0-9]{10,15}$/,
+                message: "Некорректный номер телефона",
+              },
+            }}
+            render={({ field }) => (
+              <FormInput
+                fullWidth
+                label={t("Телефон")}
+                placeholder="+7 (700) 123-45-67"
+                margin="normal"
+                error={!!errors.phone}
+                helperText={t(errors.phone?.message)}
+                inputRef={field.ref}
+                name={field.name}
+                onBlur={field.onBlur}
+                value={formatPhoneInput(field.value).display}
+                onChange={(e) => {
+                  field.onChange(
+                    formatPhoneInput(e.target.value, field.value).value,
+                  );
+                }}
+              />
+            )}
+          />
+
+          <FormInput
+            fullWidth
+            label={t("Email")}
+            placeholder="nurlanov.erlan@gmail.com"
+            margin="normal"
+            autoComplete="username"
+            error={!!errors.email}
+            helperText={t(errors.email?.message)}
+            {...register("email", {
+              required: "Введите email",
+              pattern: {
+                value: /^\S+@\S+\.\S+$/,
+                message: "Некорректный email",
+              },
+            })}
+          />
+
+          <FormInput
+            type="password"
+            fullWidth
+            label={t("Пароль")}
+            margin="normal"
+            autoComplete="new-password"
+            error={!!errors.password}
+            helperText={t(errors.password?.message)}
+            {...register("password", {
+              required: "Введите пароль",
+              minLength: {
+                value: 6,
+                message: "Минимум 6 символов",
+              },
+              pattern: passwordPatternRule,
+            })}
+          />
+
+          <FormInput
+            type="password"
+            fullWidth
+            label={t("Повторите пароль")}
+            margin="normal"
+            autoComplete="new-password"
+            error={!!errors.password_confirm}
+            helperText={t(errors.password_confirm?.message)}
+            {...register("password_confirm", {
+              required: "Подтвердите пароль",
+              validate: (value) => value === password || "Пароли не совпадают",
+            })}
+          />
+
+          <FormButton
+            fullWidth
+            type="submit"
+            variant="contained"
+            sx={{ mt: 2 }}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? t("Загрузка...") : t("Зарегистрировать")}
+          </FormButton>
+        </Box>
+      )}
 
       <Box mt={3}>
         <Divider sx={{ mb: 2 }} />
